@@ -51,6 +51,13 @@ jest.mock('react-native-reanimated', () =>
   require('react-native-reanimated/mock'),
 );
 
+// Gesture Handler 3 asks Worklets for the UI runtime, which the web build
+// that Jest loads throws on
+jest.mock('react-native-worklets', () => ({
+  ...jest.requireActual('react-native-worklets'),
+  getUIRuntimeHolder: () => ({}),
+}));
+
 if (!global.Window) {
   Object.defineProperty(global, 'Window', {
     value: window.constructor,

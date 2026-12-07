@@ -8,12 +8,14 @@ export default async (): Promise<Config.InitialOptions> => {
     automock: false,
     resetMocks: false,
     preset: 'jest-expo',
+    // Reanimated 4.8 needs its resolver to load the web initializers under Jest
+    resolver: 'react-native-reanimated/jest/resolver',
     transform: {
       '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
     },
     transformIgnorePatterns: [
       // eslint-disable-next-line max-len
-      'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|cpk-ui|@cpk-ui)',
+      'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|cpk-ui|@cpk-ui|@shopify/flash-list)',
     ],
     modulePaths: ['<rootDir>'],
     moduleDirectories: ['node_modules'],
