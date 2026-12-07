@@ -94,6 +94,8 @@ export default ({config}: ConfigContext): ExpoConfig => ({
     },
     infoPlist: {
       CFBundleAllowMixedLocalizations: true,
+      // SDK 58's iOS template turns this on, which makes StatusBar.barStyle a no-op
+      UIViewControllerBasedStatusBarAppearance: false,
     },
   },
   android: {
