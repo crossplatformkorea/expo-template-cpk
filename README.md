@@ -12,7 +12,7 @@ npx create-expo-app my-app --template expo-template-cpk
 
 ## 사용된 스택
 
-- [Expo SDK 55](https://expo.dev) / [React Native 0.83](https://github.com/facebook/react-native)
+- [Expo SDK 58](https://expo.dev) / [React Native 0.88](https://github.com/facebook/react-native)
 - [expo-router](https://docs.expo.dev/router/introduction)
 - [kstyled](https://github.com/niceplugin/kstyled) (CSS-in-JS)
 - [cpk-ui](https://github.com/crossplatformkorea/cpk-ui)
