@@ -1,33 +1,56 @@
-name: Publish
+name: Release
 
-# Publishes to npm when package.json on main carries a version npm does not
-# have yet. Authenticates with npm trusted publishing (OIDC), so no npm token
-# is stored in this repository.
+# Run from the Actions tab: pick patch, minor or major. The release job checks
+# the template, bumps package.json, pushes a release commit and tag, creates the
+# GitHub Release, then dispatches this workflow on the tag to publish to npm.
+# Publishing from the tag makes the npm provenance point at the released commit.
+# npm authenticates with trusted publishing (OIDC), so no npm token is stored in
+# this repository. Keep this filename: npm's trusted publisher names it.
 
 on:
-  push:
-    branches: [main]
-    paths: [package.json]
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version bump, or current to retry the version on main
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - current
+        default: patch
+      publish_only:
+        description: "Internal: publish the release tag this run is dispatched on"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
-  group: publish-npm
+  group: release-${{ inputs.publish_only && 'publish' || 'bump' }}
   cancel-in-progress: false
-  # Keep every pending release; the default replaces a pending run with the newest
-  queue: max
 
 jobs:
-  publish:
+  release:
+    if: ${{ !inputs.publish_only }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
 
     steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run releases from main"
+          exit 1
+
       - uses: actions/checkout@v4
-      # No registry-url: with it, setup-node sets a placeholder NODE_AUTH_TOKEN
-      # that npm sends instead of the trusted-publishing OIDC credentials
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24.x
@@ -35,34 +58,114 @@ jobs:
         with:
           bun-version: latest
 
-      - name: Check version
+      - name: Install modules
+        run: bun install --frozen-lockfile
+
+      - name: Check linting
+        run: bun lint:all
+
+      - name: Build typescript
+        run: bun typecheck
+
+      - name: Test
+        run: bun run test --silent
+
+      - name: Bump version
+        id: bump
+        env:
+          VERSION_TYPE: ${{ inputs.version }}
+        run: |
+          if [ "$VERSION_TYPE" != "current" ]; then
+            npm version "$VERSION_TYPE" --no-git-tag-version
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing $VERSION."
+
+      - name: Refuse a released version
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          VERSION_TYPE: ${{ inputs.version }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "::error::$NAME@$VERSION is already on npm"
+            exit 1
+          fi
+          if [ "$VERSION_TYPE" != "current" ] && git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists; run with current to publish it"
+            exit 1
+          fi
+
+      - name: Push release commit and tag
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+          VERSION_TYPE: ${{ inputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$VERSION_TYPE" != "current" ]; then
+            git commit -am "chore(release): $VERSION"
+          fi
+          if ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            git tag -a "v$VERSION" -m "v$VERSION"
+          fi
+          git push --atomic origin HEAD:main "refs/tags/v$VERSION"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --verify-tag --title "v$VERSION" --generate-notes
+          fi
+
+      # Runs started with GITHUB_TOKEN don't fire push events, but they can
+      # dispatch workflows
+      - name: Dispatch npm publish on the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: gh workflow run publish.yml --ref "v$VERSION" -f version=current -f publish_only=true
+
+  publish:
+    if: ${{ inputs.publish_only }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # No registry-url: with it, setup-node sets a placeholder NODE_AUTH_TOKEN
+      # that npm sends instead of the trusted-publishing OIDC credentials
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Require the release tag
         id: version
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF" != "refs/tags/v$VERSION" ]; then
+            echo "::error::Publish runs on refs/tags/v$VERSION, not $GITHUB_REF"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::v$VERSION is not on main"
+            exit 1
+          fi
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
             echo "$NAME@$VERSION is already on npm; nothing to publish."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            echo "Publishing $NAME@$VERSION."
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
-
-      - name: Install modules
-        if: steps.version.outputs.publish == 'true'
-        run: bun install --frozen-lockfile
-
-      - name: Check linting
-        if: steps.version.outputs.publish == 'true'
-        run: bun lint:all
-
-      - name: Build typescript
-        if: steps.version.outputs.publish == 'true'
-        run: bun typecheck
-
-      - name: Test
-        if: steps.version.outputs.publish == 'true'
-        run: bun run test --silent
 
       # Trusted publishing needs npm 11.5.1 or later
       - name: Update npm
