@@ -32,6 +32,8 @@ permissions:
 concurrency:
   group: release-${{ inputs.publish_only && 'publish' || 'bump' }}
   cancel-in-progress: false
+  # Keep every pending run; the default replaces a pending run with the newest
+  queue: max
 
 jobs:
   release:
@@ -48,8 +50,11 @@ jobs:
           echo "::error::Run releases from main"
           exit 1
 
+      # A queued run starts from main as the previous release left it, not from
+      # the commit it was dispatched on
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
