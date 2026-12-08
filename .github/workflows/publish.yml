@@ -26,10 +26,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      # No registry-url: with it, setup-node sets a placeholder NODE_AUTH_TOKEN
+      # that npm sends instead of the trusted-publishing OIDC credentials
       - uses: actions/setup-node@v4
         with:
           node-version: 24.x
-          registry-url: https://registry.npmjs.org
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
