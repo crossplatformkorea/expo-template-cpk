@@ -1,0 +1,73 @@
+name: Publish
+
+# Publishes to npm when package.json on main carries a version npm does not
+# have yet. Authenticates with npm trusted publishing (OIDC), so no npm token
+# is stored in this repository.
+
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+  # Keep every pending release; the default replaces a pending run with the newest
+  queue: max
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Check version
+        id: version
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION is already on npm; nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Publishing $NAME@$VERSION."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install modules
+        if: steps.version.outputs.publish == 'true'
+        run: bun install --frozen-lockfile
+
+      - name: Check linting
+        if: steps.version.outputs.publish == 'true'
+        run: bun lint:all
+
+      - name: Build typescript
+        if: steps.version.outputs.publish == 'true'
+        run: bun typecheck
+
+      - name: Test
+        if: steps.version.outputs.publish == 'true'
+        run: bun run test --silent
+
+      # Trusted publishing needs npm 11.5.1 or later
+      - name: Update npm
+        if: steps.version.outputs.publish == 'true'
+        run: npm install -g npm@latest
+
+      - name: Publish
+        if: steps.version.outputs.publish == 'true'
+        run: npm publish --access public
