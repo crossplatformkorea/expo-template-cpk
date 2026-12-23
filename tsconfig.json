@@ -22,6 +22,7 @@
     "useUnknownInCatchVariables": true,
     "types": [
       "jest",
+      "node",
       "react"
     ],
     "typeRoots": [
@@ -58,12 +59,15 @@
     }
   },
   "include": [
+    "*.ts",
     "app/**/*.ts",
     "app/**/*.tsx",
     "src/**/*.ts",
     "src/**/*.tsx",
     "**/*.test.tsx",
     "**/*.spec.ts",
+    "test/**/*.ts",
+    "test/**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],

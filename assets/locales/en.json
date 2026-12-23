@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSUserTrackingUsageDescription": "Your data is used to show content that fits you better."
+  }
+}

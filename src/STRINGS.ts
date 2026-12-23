@@ -12,7 +12,9 @@ i18n.defaultLocale = 'en';
 i18n.enableFallback = true;
 i18n.locale = getLocales()[0]?.languageTag || 'en';
 
-export const getLocale = (): string => (i18n.locale === 'ko-US' ? 'ko' : 'en');
+/** The app language, whatever region the device adds to it (`ko-KR`, `ko-US`). */
+export const getLocale = (): 'ko' | 'en' =>
+  /^ko\b/i.test(i18n.locale) ? 'ko' : 'en';
 
 export const capitalize = (
   str: string,

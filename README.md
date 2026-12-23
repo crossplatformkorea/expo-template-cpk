@@ -14,7 +14,7 @@ npx create-expo-app my-app --template expo-template-cpk
 
 - [Expo SDK 58](https://expo.dev) / [React Native 0.88](https://github.com/facebook/react-native)
 - [expo-router](https://docs.expo.dev/router/introduction)
-- [kstyled](https://github.com/niceplugin/kstyled) (CSS-in-JS)
+- [kstyled](https://github.com/crossplatformkorea/kstyled) (CSS-in-JS)
 - [cpk-ui](https://github.com/crossplatformkorea/cpk-ui)
 - [i18n-js](https://github.com/fnando/i18n) + [expo-localization](https://docs.expo.dev/versions/latest/sdk/localization)
 - [jest](https://github.com/facebook/jest) + [react-native-testing-library](https://github.com/callstack/react-native-testing-library)
@@ -40,6 +40,7 @@ bun run ios          # iOS 빌드
 bun run android      # Android 빌드
 bun run web          # 웹 실행
 bun lint             # ESLint 실행
+bun lint:all         # ESLint + 번역 파일 검사
 bun typecheck        # TypeScript 타입 체크
-bun test             # 테스트 실행
+bun run test         # 테스트 실행 (`bun test`는 Bun 자체 러너라 동작하지 않습니다)
 ```

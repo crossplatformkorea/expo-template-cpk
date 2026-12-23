@@ -14,14 +14,25 @@ const customGlobal: GlobalWithFetchMock = global as GlobalWithFetchMock &
 customGlobal.fetch = require('jest-fetch-mock');
 customGlobal.fetchMock = customGlobal.fetch;
 
-global.__reanimatedWorkletInit = jest.fn();
-
 jest.mock('expo-router');
-jest.mock('@expo/react-native-action-sheet');
+jest.mock('@expo/react-native-action-sheet', () => ({
+  ActionSheetProvider: ({children}: {children: unknown}) => children,
+  useActionSheet: () => ({showActionSheetWithOptions: jest.fn()}),
+}));
 
-jest.mock('expo-font', () => {
-  return {useFonts: () => []};
-});
+// Without the insets of a device the provider renders none of its children
+jest.mock(
+  'react-native-safe-area-context',
+  () =>
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('react-native-safe-area-context/jest/mock').default,
+);
+
+jest.mock('expo-font', () => ({
+  isLoaded: () => true,
+  loadAsync: async () => {},
+  useFonts: () => [true, null],
+}));
 
 jest.mock('expo-localization', () => ({
   locale: 'en',

@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSUserTrackingUsageDescription": "사용자에게 더 알맞은 콘텐츠를 보여주기 위해 사용됩니다."
+  }
+}

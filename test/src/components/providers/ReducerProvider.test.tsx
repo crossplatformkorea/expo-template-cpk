@@ -1,7 +1,6 @@
 import type React from 'react';
 import {Button, Text, View} from 'react-native';
-import type {RenderAPI} from '@testing-library/react-native';
-import {render} from '@testing-library/react-native';
+import {fireEvent, render, screen} from '@testing-library/react-native';
 
 import {
   ReducerProvider,
@@ -13,34 +12,37 @@ function FakeChild(): React.ReactElement {
 
   return (
     <View>
-      <Text testID="TEXT">{JSON.stringify(state, null, 2)}</Text>
+      <Text testID="NAME">{state.user.displayName}</Text>
+      <Text testID="AGE">{state.user.age}</Text>
       <Button
-        onPress={(): void => {
-          setUser({
-            displayName: 'test',
-          });
-        }}
-        testID="BUTTON"
+        onPress={(): void => setUser({displayName: 'test'})}
         title="Button"
       />
     </View>
   );
 }
 
-describe('[ReducerProvider] rendering test', () => {
-  const component = (
-    <ReducerProvider>
-      <FakeChild />
-    </ReducerProvider>
-  );
+describe('[ReducerProvider]', () => {
+  it('merges the given fields into the user', () => {
+    render(
+      <ReducerProvider>
+        <FakeChild />
+      </ReducerProvider>,
+    );
 
-  const testingLib: RenderAPI = render(component);
+    expect(screen.getByTestId('NAME')).toHaveTextContent('');
 
-  it('renders component with provider', () => {
-    const baseElement = testingLib.toJSON();
+    fireEvent.press(screen.getByText('Button'));
 
-    expect(baseElement).toBeTruthy();
+    expect(screen.getByTestId('NAME')).toHaveTextContent('test');
+    expect(screen.getByTestId('AGE')).toHaveTextContent('0');
+  });
+
+  it('throws outside of its provider', () => {
+    jest.spyOn(console, 'error').mockImplementationOnce(() => {});
+
+    expect(() => render(<FakeChild />)).toThrow(
+      'useCtx must be inside a Provider with a value',
+    );
   });
 });
-
-// TODO: add more interaction test, refer to ThemeProvider test

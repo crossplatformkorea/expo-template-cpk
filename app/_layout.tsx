@@ -1,24 +1,23 @@
 import type React from 'react';
 import {useEffect, useState} from 'react';
-import {ActivityIndicator, Platform, useColorScheme, View} from 'react-native';
+import {Platform, useColorScheme} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {styled, css} from 'kstyled';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Stack, useRouter} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 
+import {t} from '../src/STRINGS';
 import RootProvider from '../src/components/providers';
 import {
   AsyncStorageKey,
   COMPONENT_WIDTH,
   delayPressIn,
-  WEB_URL,
 } from '../src/utils/constants';
-import {CustomPressable, Icon, useCPK} from 'cpk-ui';
-import StatusBarBrightness from 'cpk-ui/components/uis/StatusbarBrightness/StatusBarBrightness';
+import {CustomPressable, Icon, StatusBarBrightness, useCPK} from 'cpk-ui';
 
-// SplashScreen.preventAutoHideAsync();
-SplashScreen.hideAsync();
+// The splash screen stays up until the theme and the fonts are ready.
+SplashScreen.preventAutoHideAsync();
 
 const Container = styled.View`
   flex: 1;
@@ -34,60 +33,57 @@ const Content = styled.View`
   background-color: ${({theme}) => theme.bg.basic};
 `;
 
-function Layout(): React.ReactElement | null {
-  const {assetLoaded, theme} = useCPK();
+function Layout(): React.ReactElement {
+  const {theme} = useCPK();
   const {back, replace} = useRouter();
 
+  // CpkProvider mounts this once the fonts have loaded, or have failed and the
+  // platform font takes over.
   useEffect(() => {
-    if (assetLoaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [assetLoaded]);
-
-  if (!assetLoaded) {
-    return null;
-  }
+    SplashScreen.hideAsync();
+  }, []);
 
   return (
     <Container>
       <Content>
         <Stack
-          screenOptions={{
+          screenOptions={({route, navigation}) => ({
             headerStyle: {backgroundColor: theme.bg.basic},
             headerTintColor: theme.text.label,
             headerTitleStyle: {
               fontWeight: 'bold',
               color: theme.text.basic,
             },
-            headerLeft: ({canGoBack}) =>
-              canGoBack && (
-                <CustomPressable
-                  delayHoverIn={delayPressIn}
-                  hitSlop={{top: 8, left: 8, right: 8, bottom: 8}}
-                  onPress={() =>
-                    canGoBack
-                      ? back()
-                      : Platform.OS === 'web'
-                        ? (window.location.href = WEB_URL)
-                        : replace('/')
-                  }
-                  style={
-                    Platform.OS === 'web'
-                      ? css`
-                          padding: 8px;
-                          border-radius: 48px;
-                        `
-                      : css`
-                          padding: 8px;
-                          border-radius: 48px;
-                          margin-left: -8px;
-                        `
-                  }
-                >
-                  <Icon name="CaretLeft" size={24} />
-                </CustomPressable>
-              ),
-          }}
+            // Left undefined rather than rendering nothing: iOS 26 draws its
+            // round button behind whatever is given here, even when empty.
+            // A screen opened from a link has nothing to go back to, so its
+            // button leads home.
+            headerLeft:
+              navigation.canGoBack() || route.name !== 'index'
+                ? ({canGoBack}) => (
+                    <CustomPressable
+                      accessibilityLabel={t('common.back')}
+                      delayHoverIn={delayPressIn}
+                      hitSlop={{top: 8, left: 8, right: 8, bottom: 8}}
+                      onPress={() => (canGoBack ? back() : replace('/'))}
+                      style={
+                        Platform.OS === 'android'
+                          ? css`
+                              padding: 8px;
+                              border-radius: 48px;
+                              margin-left: -8px;
+                            `
+                          : css`
+                              padding: 8px;
+                              border-radius: 48px;
+                            `
+                      }
+                    >
+                      <Icon name="CaretLeft" size={24} />
+                    </CustomPressable>
+                  )
+                : undefined,
+          })}
         >
           {/* Note: Only modals are written here.  */}
         </Stack>
@@ -104,16 +100,13 @@ export default function RootLayout(): React.ReactElement | null {
 
   useEffect(() => {
     const initializeThemeType = async (): Promise<void> => {
-      const darkMode = await AsyncStorage.getItem(AsyncStorageKey.DarkMode);
+      const darkMode = await AsyncStorage.getItem(
+        AsyncStorageKey.DarkMode,
+      ).catch(() => null);
 
       const isDarkMode = !darkMode
         ? colorScheme === 'dark'
         : darkMode === 'true';
-
-      // Suddenly not working 🤔
-      // SystemUI.setBackgroundColorAsync(
-      //   isDarkMode ? dark.bg.basic : light.bg.basic,
-      // );
 
       setLocalThemeType(isDarkMode ? 'dark' : 'light');
     };
@@ -122,21 +115,7 @@ export default function RootLayout(): React.ReactElement | null {
   }, [colorScheme]);
 
   if (!localThemeType) {
-    const bgColor = colorScheme === 'dark' ? 'black' : 'white';
-    const textColor = colorScheme === 'dark' ? 'white' : 'black';
-
-    return (
-      <View
-        style={css`
-          flex: 1;
-          align-items: center;
-          justify-content: center;
-          background-color: ${bgColor};
-        `}
-      >
-        <ActivityIndicator color={textColor} size="large" />
-      </View>
-    );
+    return null;
   }
 
   return (

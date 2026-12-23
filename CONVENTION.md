@@ -399,12 +399,12 @@ type Props = {
   onPress?: () => void;
 };
 
-export default function MyComponent({title, onPress}: Props): JSX.Element {
+export default function MyComponent({title, onPress}: Props): React.ReactElement {
   const {theme} = useCPK();
 
   return (
     <Container>
-      <Typography.H1>{title}</Typography.H1>
+      <Typography.Heading1>{title}</Typography.Heading1>
       <Button text={t('common.confirm')} onPress={onPress} />
     </Container>
   );
@@ -423,7 +423,7 @@ const Container = styled.View`
    - React and React Native core
    - Third-party libraries
    - cpk-ui components
-   - Local imports (utils, hooks, stores)
+   - Local imports (utils, providers)
    - Assets (from icons.ts)
 3. **Type definitions before component**
 4. **Functional component with explicit return type**
@@ -495,7 +495,7 @@ When positioning elements at the bottom of the screen, ALWAYS use `useSafeAreaIn
 ```tsx
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 
-export default function MyScreen(): JSX.Element {
+export default function MyScreen(): React.ReactElement {
   const insets = useSafeAreaInsets();
 
   return (
@@ -516,64 +516,37 @@ export default function MyScreen(): JSX.Element {
 
 ## State Management
 
-### Zustand Store Pattern
+### Context Providers
 
-All global state uses Zustand with immer middleware.
+Shared state uses React context. `createCtx` from `src/utils/createCtx.tsx` returns a hook and a provider, and the hook throws outside of its provider.
 
-**Store File Pattern:** `useSomethingStore.ts`
+`src/components/providers/` has one example of each kind:
 
-```tsx
-import {create} from 'zustand';
-import {immer} from 'zustand/middleware/immer';
-
-type SomethingState = {
-  value: string;
-  isOpen: boolean;
-};
-
-type SomethingActions = {
-  setValue: (value: string) => void;
-  toggle: () => void;
-  reset: () => void;
-};
-
-const initialState: SomethingState = {
-  value: '',
-  isOpen: false,
-};
-
-export const useSomethingStore = create<SomethingState & SomethingActions>()(
-  immer((set) => ({
-    ...initialState,
-    setValue: (value) =>
-      set((state) => {
-        state.value = value;
-      }),
-    toggle: () =>
-      set((state) => {
-        state.isOpen = !state.isOpen;
-      }),
-    reset: () => set(initialState),
-  })),
-);
-```
-
-### Store Usage
+- `StateProvider.tsx` - `useState`, for a value that is replaced as a whole
+- `ReducerProvider.tsx` - `useReducer`, for state that changes through named actions
 
 ```tsx
-import {useSomethingStore} from '../stores/useSomethingStore';
+import createCtx from '../../utils/createCtx';
 
-function MyComponent() {
-  const {value, isOpen} = useSomethingStore();
-  const {setValue, toggle} = useSomethingStore();
-
-  return (
-    <View>
-      <Typography.Body1>{value}</Typography.Body1>
-      <Button text="Toggle" onPress={toggle} />
-    </View>
-  );
+interface Context {
+  count: number;
+  increase: () => void;
 }
+
+const [useCtx, Provider] = createCtx<Context>();
+
+function CounterProvider({
+  children,
+}: {
+  children?: React.ReactNode;
+}): React.ReactElement {
+  const [count, setCount] = useState(0);
+  const increase = (): void => setCount((prev) => prev + 1);
+
+  return <Provider value={{count, increase}}>{children}</Provider>;
+}
+
+export {useCtx as useCounterContext, CounterProvider};
 ```
 
 ---
@@ -662,7 +635,7 @@ Must map to:
 - [ ] Use `css` for dynamic styles, `styled` for static
 - [ ] Group conditional styles together
 - [ ] Use `${variable}px` syntax for dynamic values with units
-- [ ] Zustand stores with immer middleware
+- [ ] Shared state in context providers made with `createCtx`
 - [ ] i18n with `t()` from STRINGS
 - [ ] PascalCase for component files
 - [ ] Type definitions before components
