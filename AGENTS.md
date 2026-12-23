@@ -224,9 +224,26 @@ Shared state lives in React context providers under `src/components/providers/`,
 Each file exports its provider and a hook. The hook throws outside of its provider.
 
 ```tsx
+import {useState} from 'react';
+
 import createCtx from '../../utils/createCtx';
 
+interface Context {
+  value: string;
+  setValue: (value: string) => void;
+}
+
 const [useCtx, Provider] = createCtx<Context>();
+
+function SomethingProvider({
+  children,
+}: {
+  children?: React.ReactNode;
+}): React.ReactElement {
+  const [value, setValue] = useState('');
+
+  return <Provider value={{value, setValue}}>{children}</Provider>;
+}
 
 export {useCtx as useSomethingContext, SomethingProvider};
 ```

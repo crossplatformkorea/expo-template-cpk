@@ -526,6 +526,8 @@ Shared state uses React context. `createCtx` from `src/utils/createCtx.tsx` retu
 - `ReducerProvider.tsx` - `useReducer`, for state that changes through named actions
 
 ```tsx
+import {useState} from 'react';
+
 import createCtx from '../../utils/createCtx';
 
 interface Context {
