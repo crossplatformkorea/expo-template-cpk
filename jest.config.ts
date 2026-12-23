@@ -1,9 +1,9 @@
 /// <reference types="node" />
-import type {Config} from '@jest/types';
+import type {Config} from 'jest';
 
 process.env.TZ = 'Asia/Seoul';
 
-export default async (): Promise<Config.InitialOptions> => {
+export default async (): Promise<Config> => {
   return {
     // https://github.com/jefflau/jest-fetch-mock#to-setup-for-all-tests
     automock: false,
@@ -16,7 +16,7 @@ export default async (): Promise<Config.InitialOptions> => {
     },
     transformIgnorePatterns: [
       // eslint-disable-next-line max-len
-      'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|cpk-ui|@cpk-ui|@shopify/flash-list)',
+      'node_modules/(?!(?:\\.pnpm/)?((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?[/+].*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|cpk-ui|@cpk-ui|@shopify[/+]flash-list))',
     ],
     modulePaths: ['<rootDir>'],
     moduleDirectories: ['node_modules'],
@@ -28,13 +28,14 @@ export default async (): Promise<Config.InitialOptions> => {
       '<rootDir>/.history/',
     ],
     moduleNameMapper: {
-      '\\.svg': '<rootDir>/__mocks__/svgMock.js',
       '.+\\.(css|style|less|sass|scss|png|jpg|ttf|woff|woff2)$': 'babel-jest',
     },
     setupFiles: [
       '<rootDir>/test/testSetup.ts',
       './node_modules/react-native-gesture-handler/jestSetup.js',
     ],
+    // The first render in a file loads React Native, which is slow without a cache
+    testTimeout: 30000,
     cacheDirectory: '.jest/cache',
     setupFilesAfterEnv: ['./test/testSetupAfterEnv.ts'],
     haste: {

@@ -3,7 +3,7 @@
     "apps": [],
     "details": [
       {
-        "appID": "[appleDevTeamId].com.crossplatformkorea",
+        "appID": "[appleDevTeamId].io.myapp",
         "paths": ["*"]
       }
     ]

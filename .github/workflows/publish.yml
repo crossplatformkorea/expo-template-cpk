@@ -75,6 +75,9 @@ jobs:
       - name: Test
         run: bun run test --silent
 
+      - name: Check an app created from the template
+        run: bash scripts/check-template.sh
+
       - name: Bump version
         id: bump
         env:

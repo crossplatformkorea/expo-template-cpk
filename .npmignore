@@ -11,3 +11,5 @@ dist
 ios
 android
 .github/workflows/publish.yml
+.github/workflows/template.yml
+/scripts

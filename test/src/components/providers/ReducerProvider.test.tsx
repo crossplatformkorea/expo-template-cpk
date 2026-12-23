@@ -23,8 +23,8 @@ function FakeChild(): React.ReactElement {
 }
 
 describe('[ReducerProvider]', () => {
-  it('merges the given fields into the user', () => {
-    render(
+  it('merges the given fields into the user', async () => {
+    await render(
       <ReducerProvider>
         <FakeChild />
       </ReducerProvider>,
@@ -32,16 +32,16 @@ describe('[ReducerProvider]', () => {
 
     expect(screen.getByTestId('NAME')).toHaveTextContent('');
 
-    fireEvent.press(screen.getByText('Button'));
+    await fireEvent.press(screen.getByText('Button'));
 
     expect(screen.getByTestId('NAME')).toHaveTextContent('test');
     expect(screen.getByTestId('AGE')).toHaveTextContent('0');
   });
 
-  it('throws outside of its provider', () => {
+  it('throws outside of its provider', async () => {
     jest.spyOn(console, 'error').mockImplementationOnce(() => {});
 
-    expect(() => render(<FakeChild />)).toThrow(
+    await expect(render(<FakeChild />)).rejects.toThrow(
       'useCtx must be inside a Provider with a value',
     );
   });
