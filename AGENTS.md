@@ -13,7 +13,7 @@ This document provides guidelines for AI agents (Claude, Gemini, etc.) working o
 - **Frontend:** React Native with Expo Router
 - **UI Library:** cpk-ui
 - **Styling:** kstyled (compile-time CSS-in-JS)
-- **State Management:** Zustand with immer
+- **State Management:** React context (`src/components/providers`)
 - **Internationalization:** i18n-js
 - **Package Manager:** Bun
 
@@ -37,9 +37,9 @@ This project uses **Bun** as the package manager.
 
 - Install dependencies: `bun install`
 - Run development server: `bun start`
-- Run tests: `bun test`
-- Run linting: `bun lint`
-- Run type checking: `npx tsc --noEmit`
+- Run tests: `bun run test` (not `bun test`, which starts Bun's own test runner)
+- Run linting: `bun lint:all`
+- Run type checking: `bun typecheck`
 
 ### Important Notes
 
@@ -56,8 +56,8 @@ This project uses **Bun** as the package manager.
 - Prefer **functional components** over class components
 - Use `styled.View` instead of `View` for wrapping components
 - **Use `css` from `kstyled` for inline styles instead of passing props to `styled-components`**
-- Follow **consistent indentation, double quotes for strings, and no semicolons**
-- **After writing code, ALWAYS run `bun lint && npx tsc --noEmit` to ensure no errors**
+- Formatting follows `.prettierrc.js`: **single quotes, semicolons, no spaces inside braces**
+- **After writing code, ALWAYS run `bun lint:all && bun typecheck` to ensure no errors**
 
 ---
 
@@ -72,29 +72,25 @@ app/                  # Page components managed by Expo Router
   └── details.tsx     # Example detail page
 src/                  # Core logic and reusable code
   ├── components/     # All React reusable code
-  │   ├── hooks/      # Custom React hooks
-  │   ├── modals/     # Modal components
   │   ├── providers/  # Context providers
   │   └── uis/        # UI components
-  ├── stores/         # Zustand state management
+  ├── apis/           # Network calls
   ├── utils/          # Utility functions
   ├── icons.ts        # Asset exports
   ├── theme.ts        # Theme configuration
   ├── styled.d.ts     # kstyled TypeScript types
   └── STRINGS.ts      # i18n configuration
 assets/               # Static files
-  ├── fonts/          # Custom font files
   ├── icons/          # Icon images
-  └── langs/          # i18n language files
+  ├── langs/          # i18n language files
+  └── locales/        # Localized native strings (permission dialogs)
 ```
 
 ### 📂 `src/components/` Folder
 
 All React reusable code is organized under `src/components/`:
 
-- **`hooks/`** - Custom React hooks (useDebounce, useAppState, etc.)
-- **`modals/`** - Modal components
-- **`providers/`** - Context providers (RootProvider)
+- **`providers/`** - Context providers (RootProvider, StateProvider, ReducerProvider)
 - **`uis/`** - UI components (ListEmptyItem, etc.)
 
 ---
@@ -198,7 +194,7 @@ Use native Stack header instead of custom header implementations:
 ```tsx
 import {Stack} from 'expo-router';
 
-export default function MyScreen(): JSX.Element {
+export default function MyScreen(): React.ReactElement {
   return (
     <Container>
       <Stack.Screen
@@ -218,31 +214,41 @@ const Container = styled.View`
 
 ---
 
-## 6. State Management (Zustand)
+## 6. State Management (Context)
 
-- Use **Zustand** for global state management
-- Store files should follow the pattern: `useSomethingStore.ts`
-- Always use the `immer` middleware for state immutability
+Shared state lives in React context providers under `src/components/providers/`, created with `createCtx` from `src/utils/createCtx.tsx`:
+
+- `StateProvider.tsx` - an example built on `useState`
+- `ReducerProvider.tsx` - an example built on `useReducer`
+
+Each file exports its provider and a hook. The hook throws outside of its provider.
 
 ```tsx
-import {create} from 'zustand';
-import {immer} from 'zustand/middleware/immer';
+import {useState} from 'react';
 
-type SomethingState = {
+import createCtx from '../../utils/createCtx';
+
+interface Context {
   value: string;
   setValue: (value: string) => void;
-};
+}
 
-export const useSomethingStore = create<SomethingState>()(
-  immer((set) => ({
-    value: '',
-    setValue: (value) =>
-      set((state) => {
-        state.value = value;
-      }),
-  })),
-);
+const [useCtx, Provider] = createCtx<Context>();
+
+function SomethingProvider({
+  children,
+}: {
+  children?: React.ReactNode;
+}): React.ReactElement {
+  const [value, setValue] = useState('');
+
+  return <Provider value={{value, setValue}}>{children}</Provider>;
+}
+
+export {useCtx as useSomethingContext, SomethingProvider};
 ```
+
+The template ships no state library. Ask before adding one.
 
 ---
 
@@ -298,7 +304,7 @@ import {Typography, Button, useCPK} from 'cpk-ui';
 
 type Props = {};
 
-export default function MyComponent({}: Props): JSX.Element {
+export default function MyComponent({}: Props): React.ReactElement {
   const {theme} = useCPK();
 
   return (

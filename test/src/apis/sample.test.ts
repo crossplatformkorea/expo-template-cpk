@@ -10,31 +10,20 @@ describe('testing sample api', () => {
     fetchMock.resetMocks();
   });
 
-  it('should fetch sample and returns data', (): Promise<Response | void> => {
+  it('should fetch sample and returns data', async () => {
     const mockedResult = JSON.stringify({data: '12345'});
     fetchMock.mockResponseOnce(mockedResult);
 
-    return sample({cpk: 'cpk'}).then(async (res) => {
-      const result = await res.text();
+    const res = await sample({cpk: 'cpk'});
 
-      expect(result).toEqual(mockedResult);
-      expect(fetchMock.mock.calls.length).toEqual(1);
-      expect(fetchMock.mock.calls[0][0]).toEqual(`${ROOT_URL}/sample`);
-    });
+    expect(await res.text()).toEqual(mockedResult);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toEqual(`${ROOT_URL}/sample`);
   });
 
-  it('throws an error if error occurs', () => {
+  it('throws an error if error occurs', async () => {
     fetchMock.mockRejectedValue(new Error('error'));
 
-    const onResponse = jest.fn();
-    const onError = jest.fn();
-
-    sample({})
-      .then(onResponse)
-      .catch(onError)
-      .then(() => {
-        expect(onResponse).not.toHaveBeenCalled();
-        expect(onError).toHaveBeenCalled();
-      });
+    await expect(sample({})).rejects.toThrow('error');
   });
 });

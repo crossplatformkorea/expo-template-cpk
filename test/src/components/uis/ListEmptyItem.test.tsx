@@ -1,24 +1,15 @@
-import * as React from 'react';
-import type {RenderAPI} from '@testing-library/react-native';
-import {render, waitFor} from '@testing-library/react-native';
+import {render, screen} from '@testing-library/react-native';
 
-import Template from '../../../../src/components/uis/ListEmptyItem';
-import {createTestElement, createTestProps} from '../../../testUtils';
+import ListEmptyItem from '../../../../src/components/uis/ListEmptyItem';
+import {createTestElement} from '../../../testUtils';
 
-let props: any;
-let component: React.ReactElement;
-let testingLib: RenderAPI;
+describe('ListEmptyItem', () => {
+  it('draws its icon and takes a style', () => {
+    render(createTestElement(<ListEmptyItem style={{marginTop: 12}} />));
 
-describe('Rendering', () => {
-  beforeEach(() => {
-    props = createTestProps();
-    component = createTestElement(<Template {...props} />);
-  });
+    const tree = JSON.stringify(screen.toJSON());
 
-  it('renders without crashing', async () => {
-    testingLib = render(component);
-
-    const baseElement = await waitFor(() => testingLib.toJSON());
-    expect(baseElement).toBeTruthy();
+    expect(tree).toContain('"fontFamily":"cpk"');
+    expect(tree).toContain('"marginTop":12');
   });
 });

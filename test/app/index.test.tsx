@@ -1,26 +1,41 @@
-import type React from 'react';
-import 'react-native';
-
-import type {RenderAPI} from '@testing-library/react-native';
-import {render, waitFor} from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {fireEvent, render, screen} from '@testing-library/react-native';
+import {useRouter} from 'expo-router';
 
 import Page from '../../app/index';
-import {createTestElement, createTestProps} from '../testUtils';
+import {AsyncStorageKey} from '../../src/utils/constants';
+import {createTestElement} from '../testUtils';
 
-let props: any;
-let component: React.ReactElement;
-let testingLib: RenderAPI;
+describe('Home', () => {
+  const push = jest.fn();
 
-describe('Rendering', () => {
   beforeEach(() => {
-    props = createTestProps();
-    component = createTestElement(<Page {...props} />);
+    push.mockClear();
+    jest
+      .mocked(useRouter)
+      .mockReturnValue({push} as unknown as ReturnType<typeof useRouter>);
   });
 
-  it('renders without crashing', async () => {
-    testingLib = render(component);
+  it('opens the details', () => {
+    render(createTestElement(<Page />, undefined, 'light'));
 
-    const baseElement = await waitFor(() => testingLib.toJSON());
-    expect(baseElement).toBeTruthy();
+    fireEvent.press(screen.getByText('See Details'));
+
+    expect(push).toHaveBeenCalledWith('/details');
+  });
+
+  it('switches the theme and stores the choice', () => {
+    render(createTestElement(<Page />, undefined, 'light'));
+
+    const toggle = screen.getByRole('switch', {name: 'Dark mode'});
+    expect(toggle).not.toBeChecked();
+
+    fireEvent.press(toggle);
+
+    expect(screen.getByRole('switch', {name: 'Dark mode'})).toBeChecked();
+    expect(AsyncStorage.setItem).toHaveBeenCalledWith(
+      AsyncStorageKey.DarkMode,
+      'true',
+    );
   });
 });

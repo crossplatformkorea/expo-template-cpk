@@ -1,26 +1,12 @@
-import type React from 'react';
-import 'react-native';
-
-import type {RenderAPI} from '@testing-library/react-native';
-import {render, waitFor} from '@testing-library/react-native';
+import {render, screen} from '@testing-library/react-native';
 
 import Page from '../../app/details';
-import {createTestElement, createTestProps} from '../testUtils';
+import {createTestElement} from '../testUtils';
 
-let props: any;
-let component: React.ReactElement;
-let testingLib: RenderAPI;
+describe('Details', () => {
+  it('renders its title', () => {
+    render(createTestElement(<Page />));
 
-describe('Rendering', () => {
-  beforeEach(() => {
-    props = createTestProps();
-    component = createTestElement(<Page {...props} />);
-  });
-
-  it('renders without crashing', async () => {
-    testingLib = render(component);
-
-    const baseElement = await waitFor(() => testingLib.toJSON());
-    expect(baseElement).toBeTruthy();
+    expect(screen.getByText('Details')).toBeOnTheScreen();
   });
 });

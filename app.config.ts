@@ -1,11 +1,11 @@
-import 'dotenv/config';
-
 import type {ConfigContext, ExpoConfig} from '@expo/config';
 import dotenv from 'dotenv';
 import {expand} from 'dotenv-expand';
 import path from 'path';
 
 import {version} from './package.json';
+
+dotenv.config({quiet: true});
 
 // https://github.com/expo/expo/issues/23727#issuecomment-1651609858
 if (process.env.STAGE) {
@@ -16,6 +16,7 @@ if (process.env.STAGE) {
         ['./.env', process.env.STAGE].filter(Boolean).join('.'),
       ),
       override: true,
+      quiet: true,
     }),
   );
 }
@@ -33,10 +34,10 @@ export default ({config}: ConfigContext): ExpoConfig => ({
   version,
   orientation: 'default',
   icon: './assets/icon.png',
-  newArchEnabled: true,
+  // Localized native strings, such as the text of permission dialogs
   locales: {
-    ko: './assets/langs/meta/ko.json',
-    en: './assets/langs/meta/en.json',
+    ko: './assets/locales/ko.json',
+    en: './assets/locales/en.json',
   },
   plugins: [
     '@react-native-community/datetimepicker',
@@ -52,9 +53,9 @@ export default ({config}: ConfigContext): ExpoConfig => ({
       {
         fonts: [
           'node_modules/cpk-ui/components/uis/Icon/cpk.ttf',
-          'node_modules/cpk-ui/components/uis/Icon/Pretendard-Bold.otf',
-          'node_modules/cpk-ui/components/uis/Icon/Pretendard-Regular.otf',
-          'node_modules/cpk-ui/components/uis/Icon/Pretendard-Thin.otf',
+          'node_modules/cpk-ui/fonts/pretendard/Pretendard-Bold.otf',
+          'node_modules/cpk-ui/fonts/pretendard/Pretendard-Regular.otf',
+          'node_modules/cpk-ui/fonts/pretendard/Pretendard-Thin.otf',
         ],
       },
     ],
@@ -100,15 +101,8 @@ export default ({config}: ConfigContext): ExpoConfig => ({
   },
   android: {
     userInterfaceStyle: 'automatic',
-    permissions: [
-      'RECEIVE_BOOT_COMPLETED',
-      'CAMERA',
-      'CAMERA_ROLL',
-      'READ_EXTERNAL_STORAGE',
-      'WRITE_EXTERNAL_STORAGE',
-      'NOTIFICATIONS',
-      'USER_FACING_NOTIFICATIONS',
-    ],
+    // Expo modules add the permissions they need. List only extra ones here.
+    permissions: [],
     package: 'io.myapp',
     intentFilters: [
       {

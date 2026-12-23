@@ -1,4 +1,8 @@
 {
+  "common": {
+    "back": "뒤로",
+    "darkMode": "다크 모드"
+  },
   "details": {
     "title": "상세"
   },

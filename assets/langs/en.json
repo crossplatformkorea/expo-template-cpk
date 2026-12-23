@@ -1,4 +1,8 @@
 {
+  "common": {
+    "back": "Back",
+    "darkMode": "Dark mode"
+  },
   "details": {
     "title": "Details"
   },

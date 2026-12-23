@@ -36,6 +36,7 @@ export default function Index(): React.ReactElement {
       />
       <Content>
         <SwitchToggle
+          accessibilityLabel={t('common.darkMode')}
           isOn={themeType === 'dark'}
           onPress={() => {
             const nextTheme = themeType === 'dark' ? 'light' : 'dark';

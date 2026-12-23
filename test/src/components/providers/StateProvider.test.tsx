@@ -1,7 +1,6 @@
 import type React from 'react';
-import {Button, View} from 'react-native';
-import type {RenderAPI} from '@testing-library/react-native';
-import {act, fireEvent, render} from '@testing-library/react-native';
+import {Button, Text, View} from 'react-native';
+import {fireEvent, render, screen} from '@testing-library/react-native';
 
 import {
   StateProvider,
@@ -9,10 +8,11 @@ import {
 } from '../../../../src/components/providers/StateProvider';
 
 function FakeChild(): React.ReactElement {
-  const {setUser} = useStateContext();
+  const {user, setUser} = useStateContext();
 
   return (
     <View>
+      <Text testID="NAME">{user.displayName}</Text>
       <Button
         onPress={(): void =>
           setUser({
@@ -21,41 +21,24 @@ function FakeChild(): React.ReactElement {
             job: 'dev',
           })
         }
-        testID="BUTTON"
         title="Button"
       />
     </View>
   );
 }
 
-describe('Rendering', () => {
-  const component = (
-    <StateProvider>
-      <FakeChild />
-    </StateProvider>
-  );
-
-  const testingLib: RenderAPI = render(component);
-
-  it('renders component with provider', () => {
-    const baseElement = testingLib.toJSON();
-
-    expect(baseElement).toBeTruthy();
-  });
-});
-
-describe('Interactions', () => {
-  it('should setUser', async () => {
-    const {getByTestId} = render(
+describe('[StateProvider]', () => {
+  it('replaces the user', () => {
+    render(
       <StateProvider>
         <FakeChild />
       </StateProvider>,
     );
 
-    act(() => {
-      fireEvent.press(getByTestId('BUTTON'));
-    });
+    expect(screen.getByTestId('NAME')).toHaveTextContent('');
 
-    expect(1).toBeTruthy();
+    fireEvent.press(screen.getByText('Button'));
+
+    expect(screen.getByTestId('NAME')).toHaveTextContent('displayName');
   });
 });

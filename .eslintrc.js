@@ -23,7 +23,7 @@ module.exports = {
     'i18n-json/valid-message-syntax': [
       2,
       {
-        syntax: path.resolve('./custom-syntax-validator.ts'),
+        syntax: path.resolve('./custom-syntax-validator.js'),
       },
     ],
   },
