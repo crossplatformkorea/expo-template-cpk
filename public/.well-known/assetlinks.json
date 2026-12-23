@@ -2,8 +2,8 @@
   {
     "relation": ["delegate_permission/handle_all_urls"],
     "target": {
-      "namespace": "cpk",
-      "package_name": "com.crossplatformkorea",
+      "namespace": "android_app",
+      "package_name": "io.myapp",
       "sha256_cert_fingerprints": [
         ""
       ]

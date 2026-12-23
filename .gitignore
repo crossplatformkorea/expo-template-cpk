@@ -71,7 +71,22 @@ dist/
 
 .env*
 !.env.sample
+!.env.example
 .jest
+
+# Signing keys
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# TypeScript
+*.tsbuildinfo
 
 # Android
 /android

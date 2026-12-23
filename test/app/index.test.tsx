@@ -16,21 +16,21 @@ describe('Home', () => {
       .mockReturnValue({push} as unknown as ReturnType<typeof useRouter>);
   });
 
-  it('opens the details', () => {
-    render(createTestElement(<Page />, undefined, 'light'));
+  it('opens the details', async () => {
+    await render(createTestElement(<Page />, undefined, 'light'));
 
-    fireEvent.press(screen.getByText('See Details'));
+    await fireEvent.press(screen.getByText('See Details'));
 
     expect(push).toHaveBeenCalledWith('/details');
   });
 
-  it('switches the theme and stores the choice', () => {
-    render(createTestElement(<Page />, undefined, 'light'));
+  it('switches the theme and stores the choice', async () => {
+    await render(createTestElement(<Page />, undefined, 'light'));
 
     const toggle = screen.getByRole('switch', {name: 'Dark mode'});
     expect(toggle).not.toBeChecked();
 
-    fireEvent.press(toggle);
+    await fireEvent.press(toggle);
 
     expect(screen.getByRole('switch', {name: 'Dark mode'})).toBeChecked();
     expect(AsyncStorage.setItem).toHaveBeenCalledWith(

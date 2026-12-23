@@ -1,4 +1,4 @@
-import type {ConfigContext, ExpoConfig} from '@expo/config';
+import type {ConfigContext, ExpoConfig} from 'expo/config';
 import dotenv from 'dotenv';
 import {expand} from 'dotenv-expand';
 import path from 'path';
@@ -27,9 +27,10 @@ const buildNumber = 1;
 
 export default ({config}: ConfigContext): ExpoConfig => ({
   ...config,
-  name: 'myapp',
+  // From app.json, where create-expo-app writes the name you chose
+  name: config.name ?? 'myapp',
   scheme: 'myapp',
-  slug: 'myapp-slug',
+  slug: config.slug ?? 'myapp-slug',
   platforms: ['ios', 'android', 'web'],
   version,
   orientation: 'default',

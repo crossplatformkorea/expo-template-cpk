@@ -4,8 +4,8 @@ import ListEmptyItem from '../../../../src/components/uis/ListEmptyItem';
 import {createTestElement} from '../../../testUtils';
 
 describe('ListEmptyItem', () => {
-  it('draws its icon and takes a style', () => {
-    render(createTestElement(<ListEmptyItem style={{marginTop: 12}} />));
+  it('draws its icon and takes a style', async () => {
+    await render(createTestElement(<ListEmptyItem style={{marginTop: 12}} />));
 
     const tree = JSON.stringify(screen.toJSON());
 

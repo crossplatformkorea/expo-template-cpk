@@ -28,8 +28,8 @@ function FakeChild(): React.ReactElement {
 }
 
 describe('[StateProvider]', () => {
-  it('replaces the user', () => {
-    render(
+  it('replaces the user', async () => {
+    await render(
       <StateProvider>
         <FakeChild />
       </StateProvider>,
@@ -37,7 +37,7 @@ describe('[StateProvider]', () => {
 
     expect(screen.getByTestId('NAME')).toHaveTextContent('');
 
-    fireEvent.press(screen.getByText('Button'));
+    await fireEvent.press(screen.getByText('Button'));
 
     expect(screen.getByTestId('NAME')).toHaveTextContent('displayName');
   });

@@ -10,6 +10,11 @@
 npx create-expo-app my-app --template expo-template-cpk
 ```
 
+앱 이름은 `app.json`에 저장됩니다. 나머지 값은 직접 바꿔 주세요.
+
+- `app.config.ts`: `scheme`, `bundleIdentifier`, `package`, `DEEP_LINK_URL`
+- `public/.well-known/`: 앱 링크에 쓰이는 앱 ID, 패키지 이름, 인증서 지문
+
 ## 사용된 스택
 
 - [Expo SDK 58](https://expo.dev) / [React Native 0.88](https://github.com/facebook/react-native)
