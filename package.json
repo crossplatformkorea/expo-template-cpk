@@ -1,7 +1,7 @@
 {
   "name": "expo-template-cpk",
   "description": "An Expo template with router by Cross-Platform Korea",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/crossplatformkorea/expo-template-cpk.git"
