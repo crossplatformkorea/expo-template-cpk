@@ -15,10 +15,10 @@ fail() {
 }
 
 # npm never packs .gitignore, so users get the copy named gitignore, which
-# create-expo-app renames. Only .claude differs: create-expo-app writes shared
-# settings there.
-diff <(grep -vx '\.claude' "$root/.gitignore") "$root/gitignore" ||
-  fail "gitignore must match .gitignore, apart from .claude"
+# create-expo-app renames. Only the last part, which starts with "Only in this
+# repository", is missing there.
+diff -B <(sed '/^# Only in this repository/,$d' "$root/.gitignore") "$root/gitignore" ||
+  fail "gitignore must match .gitignore, apart from its last part"
 
 cd "$work"
 npm pack "$root" --ignore-scripts --silent >/dev/null
@@ -32,6 +32,11 @@ npm install --no-audit --no-fund
 for file in AGENTS.md CLAUDE.md GEMINI.md CONVENTION.md .env.sample \
   .github/copilot-instructions.md; do
   [ -f "$file" ] || fail "$file is missing from the created app"
+done
+
+# These are for working on the template, not for the created app
+for path in .codex .claude/skills scripts tmp; do
+  [ ! -e "$path" ] || fail "$path must not be in the created app"
 done
 
 [ -d .git ] || git init --quiet
