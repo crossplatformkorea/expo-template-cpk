@@ -3,6 +3,8 @@ node_modules
 .git
 .jest
 .claude
+.codex
+/tmp
 npm-debug.log
 package-lock.json
 bun.lock

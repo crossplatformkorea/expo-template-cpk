@@ -100,4 +100,7 @@ dist/
 expo-env.d.ts
 # @end expo-cli
 
-.claude
+# Only in this repository: everything below is missing from gitignore
+.claude/*
+!.claude/skills/
+/tmp/
